@@ -1,114 +1,129 @@
 import React, { useState } from 'react'
-import { BookOpen, Lightbulb, ChevronDown, ChevronUp, Copy, Check } from 'lucide-react'
+import { ChevronDown, ChevronUp, Lightbulb, BookOpen, Target, Wrench } from 'lucide-react'
 
-const ExplanationCard = ({ explanation, examples, query }) => {
-  const [expandedExample, setExpandedExample] = useState(null)
-  const [copied, setCopied] = useState(false)
+function ExplanationCard({ explanation }) {
+  const [expandedSections, setExpandedSections] = useState({
+    explanation: true,
+    examples: true,
+    problems: false
+  })
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(explanation)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch (err) {
-      console.error('Failed to copy:', err)
-    }
+  const toggleSection = (section) => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [section]: !prev[section]
+    }))
   }
 
   return (
-    <div className="space-y-6 animate-slide-up">
+    <div className="space-y-6">
       {/* Main Explanation */}
       <div className="card">
-        <div className="flex items-start justify-between mb-4">
+        <div 
+          className="flex items-center justify-between cursor-pointer"
+          onClick={() => toggleSection('explanation')}
+        >
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <BookOpen className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <h3 className="text-subheadline text-text-primary">Explanation</h3>
-              <p className="text-caption text-text-secondary">Formula: {query}</p>
-            </div>
+            <Lightbulb className="w-6 h-6 text-accent" />
+            <h3 className="text-xl font-semibold text-text-primary">Simple Explanation</h3>
           </div>
-          <button
-            onClick={handleCopy}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            title="Copy explanation"
-          >
-            {copied ? (
-              <Check className="h-4 w-4 text-green-500" />
-            ) : (
-              <Copy className="h-4 w-4 text-text-secondary" />
-            )}
-          </button>
+          {expandedSections.explanation ? 
+            <ChevronUp className="w-5 h-5 text-text-secondary" /> : 
+            <ChevronDown className="w-5 h-5 text-text-secondary" />
+          }
         </div>
         
-        <div className="prose prose-sm max-w-none">
-          <p className="text-body text-text-primary leading-relaxed">
-            {explanation}
-          </p>
-        </div>
+        {expandedSections.explanation && (
+          <div className="mt-4 prose prose-lg max-w-none">
+            <div className="text-text-primary leading-relaxed whitespace-pre-wrap">
+              {explanation.simplified}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Examples Section */}
-      {examples && examples.length > 0 && (
+      {/* Examples */}
+      {explanation.examples && explanation.examples.length > 0 && (
         <div className="card">
-          <div className="flex items-center space-x-3 mb-6">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <Lightbulb className="h-5 w-5 text-accent" />
+          <div 
+            className="flex items-center justify-between cursor-pointer"
+            onClick={() => toggleSection('examples')}
+          >
+            <div className="flex items-center space-x-3">
+              <BookOpen className="w-6 h-6 text-primary" />
+              <h3 className="text-xl font-semibold text-text-primary">Real-World Examples</h3>
             </div>
-            <h3 className="text-subheadline text-text-primary">Real-World Examples</h3>
+            {expandedSections.examples ? 
+              <ChevronUp className="w-5 h-5 text-text-secondary" /> : 
+              <ChevronDown className="w-5 h-5 text-text-secondary" />
+            }
           </div>
-
-          <div className="space-y-4">
-            {examples.map((example, index) => (
-              <div
-                key={index}
-                className="border border-gray-200 rounded-lg overflow-hidden"
-              >
-                <button
-                  onClick={() => setExpandedExample(
-                    expandedExample === index ? null : index
-                  )}
-                  className="w-full p-4 text-left hover:bg-gray-50 transition-colors flex items-center justify-between"
-                >
-                  <div>
-                    <h4 className="font-medium text-text-primary">
-                      {example.title}
-                    </h4>
-                    <p className="text-sm text-text-secondary mt-1">
-                      {example.description.substring(0, 80)}...
-                    </p>
-                  </div>
-                  {expandedExample === index ? (
-                    <ChevronUp className="h-4 w-4 text-text-secondary flex-shrink-0" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4 text-text-secondary flex-shrink-0" />
-                  )}
-                </button>
-                
-                {expandedExample === index && (
-                  <div className="px-4 pb-4 border-t border-gray-100 bg-gray-50">
-                    <p className="text-body text-text-primary pt-4">
-                      {example.description}
-                    </p>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          
+          {expandedSections.examples && (
+            <div className="mt-4 space-y-4">
+              {explanation.examples.map((example, index) => (
+                <div key={index} className="border-l-4 border-accent pl-4">
+                  <h4 className="font-medium text-text-primary mb-2">
+                    Example {index + 1}: {example.title}
+                  </h4>
+                  <p className="text-text-secondary">{example.description}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
-      {/* Quick Actions */}
-      <div className="flex flex-wrap gap-3">
-        <button className="btn-secondary flex items-center space-x-2">
-          <BookOpen className="h-4 w-4" />
-          <span>Ask Follow-up</span>
-        </button>
-        <button className="btn-secondary flex items-center space-x-2">
-          <Lightbulb className="h-4 w-4" />
-          <span>More Examples</span>
-        </button>
+      {/* Problem Solving */}
+      {explanation.problemSolving && (
+        <div className="card">
+          <div 
+            className="flex items-center justify-between cursor-pointer"
+            onClick={() => toggleSection('problems')}
+          >
+            <div className="flex items-center space-x-3">
+              <Wrench className="w-6 h-6 text-primary" />
+              <h3 className="text-xl font-semibold text-text-primary">How to Use This</h3>
+            </div>
+            {expandedSections.problems ? 
+              <ChevronUp className="w-5 h-5 text-text-secondary" /> : 
+              <ChevronDown className="w-5 h-5 text-text-secondary" />
+            }
+          </div>
+          
+          {expandedSections.problems && (
+            <div className="mt-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-md p-4">
+                <h4 className="font-medium text-blue-900 mb-2">Step-by-Step Application:</h4>
+                <div className="text-blue-800 whitespace-pre-wrap">
+                  {explanation.problemSolving}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Ask Follow-up */}
+      <div className="card bg-gray-50">
+        <div className="flex items-center space-x-3 mb-3">
+          <Target className="w-5 h-5 text-accent" />
+          <h4 className="font-medium text-text-primary">Need More Clarification?</h4>
+        </div>
+        <p className="text-sm text-text-secondary mb-3">
+          You can ask specific questions about any part of this formula or concept.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button className="text-xs bg-white border border-gray-300 px-3 py-1 rounded-full text-text-secondary hover:bg-gray-100 transition-colors">
+            What does X mean in this formula?
+          </button>
+          <button className="text-xs bg-white border border-gray-300 px-3 py-1 rounded-full text-text-secondary hover:bg-gray-100 transition-colors">
+            Show me a worked example
+          </button>
+          <button className="text-xs bg-white border border-gray-300 px-3 py-1 rounded-full text-text-secondary hover:bg-gray-100 transition-colors">
+            When would I use this?
+          </button>
+        </div>
       </div>
     </div>
   )

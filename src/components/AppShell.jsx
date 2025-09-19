@@ -1,122 +1,50 @@
 import React from 'react'
-import { Calculator, Menu, User, CreditCard } from 'lucide-react'
-import { useUser } from '../context/UserContext'
+import { BookOpen, User, Crown } from 'lucide-react'
 
-const AppShell = ({ children, onNavigate, currentView }) => {
-  const { user, getRemainingQueries } = useUser()
-
+function AppShell({ children, subscription }) {
   return (
     <div className="min-h-screen bg-bg">
       {/* Header */}
-      <header className="bg-surface shadow-card border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <div 
-              className="flex items-center space-x-2 cursor-pointer"
-              onClick={() => onNavigate('home')}
-            >
-              <Calculator className="h-8 w-8 text-primary" />
-              <span className="text-headline text-text-primary font-bold">
-                FormulaSolver
-              </span>
+      <header className="bg-surface shadow-card">
+        <div className="max-w-6xl mx-auto px-5 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <BookOpen className="w-8 h-8 text-primary" />
+              <span className="text-xl font-bold text-text-primary">FormulaSolver</span>
             </div>
-
-            {/* Navigation */}
-            <nav className="hidden md:flex items-center space-x-8">
-              <button 
-                onClick={() => onNavigate('home')}
-                className={`text-body transition-colors ${
-                  currentView === 'home' 
-                    ? 'text-primary font-medium' 
-                    : 'text-text-secondary hover:text-text-primary'
-                }`}
-              >
-                Home
-              </button>
-              <button 
-                onClick={() => onNavigate('pricing')}
-                className={`text-body transition-colors ${
-                  currentView === 'pricing' 
-                    ? 'text-primary font-medium' 
-                    : 'text-text-secondary hover:text-text-primary'
-                }`}
-              >
-                Pricing
-              </button>
-            </nav>
-
-            {/* User Info */}
+            
             <div className="flex items-center space-x-4">
-              {/* Query Counter */}
-              <div className="hidden sm:flex items-center space-x-2 text-caption text-text-secondary">
-                <span>Queries:</span>
-                <span className="font-medium text-primary">
-                  {getRemainingQueries()}
+              <div className="flex items-center space-x-2 px-3 py-1 bg-primary bg-opacity-10 rounded-full">
+                {subscription.tier === 'pro' && <Crown className="w-4 h-4 text-accent" />}
+                <span className="text-sm font-medium text-text-primary capitalize">
+                  {subscription.tier}
+                </span>
+                <span className="text-xs text-text-secondary">
+                  {subscription.tier === 'guest' 
+                    ? `${subscription.queriesUsed}/${subscription.queryLimit} queries`
+                    : subscription.tier === 'basic'
+                    ? `${subscription.queriesUsed}/${subscription.queryLimit} this month`
+                    : 'Unlimited'
+                  }
                 </span>
               </div>
-
-              {/* Subscription Badge */}
-              <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-                user.subscriptionTier === 'pro' 
-                  ? 'bg-accent text-white' 
-                  : user.subscriptionTier === 'basic'
-                  ? 'bg-primary text-white'
-                  : 'bg-gray-100 text-text-secondary'
-              }`}>
-                {user.subscriptionTier.toUpperCase()}
+              
+              <div className="w-8 h-8 bg-primary bg-opacity-10 rounded-full flex items-center justify-center">
+                <User className="w-4 h-4 text-primary" />
               </div>
-
-              {/* Menu Button */}
-              <button className="md:hidden p-2 rounded-lg hover:bg-gray-50">
-                <Menu className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Navigation */}
-        <div className="md:hidden border-t border-gray-100 bg-surface px-4 py-2">
-          <div className="flex items-center justify-between">
-            <div className="flex space-x-6">
-              <button 
-                onClick={() => onNavigate('home')}
-                className={`text-sm ${
-                  currentView === 'home' 
-                    ? 'text-primary font-medium' 
-                    : 'text-text-secondary'
-                }`}
-              >
-                Home
-              </button>
-              <button 
-                onClick={() => onNavigate('pricing')}
-                className={`text-sm ${
-                  currentView === 'pricing' 
-                    ? 'text-primary font-medium' 
-                    : 'text-text-secondary'
-                }`}
-              >
-                Pricing
-              </button>
-            </div>
-            <div className="text-xs text-text-secondary">
-              Queries: <span className="font-medium text-primary">{getRemainingQueries()}</span>
             </div>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main>
-        {children}
-      </main>
+      <main>{children}</main>
 
       {/* Footer */}
-      <footer className="bg-surface border-t border-gray-100 mt-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="text-center text-caption text-text-secondary">
-            <p>© 2024 FormulaSolver. Demystifying complex formulas with AI.</p>
+      <footer className="bg-surface border-t border-gray-200 mt-16">
+        <div className="max-w-6xl mx-auto px-5 py-8">
+          <div className="text-center text-text-secondary">
+            <p>&copy; 2024 FormulaSolver. Making complex formulas simple.</p>
           </div>
         </div>
       </footer>

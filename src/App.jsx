@@ -1,124 +1,137 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import AppShell from './components/AppShell'
 import QueryInput from './components/QueryInput'
 import ExplanationCard from './components/ExplanationCard'
 import SubscriptionTiers from './components/SubscriptionTiers'
-import ProblemSolver from './components/ProblemSolver'
-import { UserProvider } from './context/UserContext'
+import { useFormulaExplainer } from './hooks/useFormulaExplainer'
+import { useSubscription } from './hooks/useSubscription'
 
 function App() {
-  const [currentView, setCurrentView] = useState('home')
-  const [queryResult, setQueryResult] = useState(null)
-  const [loading, setLoading] = useState(false)
+  const [showSubscription, setShowSubscription] = useState(false)
+  const { subscription, checkLimit, upgradeSubscription } = useSubscription()
+  const { explainFormula, explanation, loading, error } = useFormulaExplainer()
 
-  const handleQuerySubmit = async (query, type = 'text') => {
-    setLoading(true)
-    try {
-      // Simulate API call for demo
-      await new Promise(resolve => setTimeout(resolve, 2000))
-      
-      const mockResult = {
-        id: Date.now(),
-        query: query,
-        type: type,
-        explanation: `This formula represents ${query}. In simple terms, it describes the relationship between variables where each component serves a specific mathematical purpose. The formula breaks down into several key parts that work together to solve complex problems.`,
-        examples: [
-          {
-            title: "Real-world Application #1",
-            description: "In physics, this formula is commonly used to calculate motion and acceleration in everyday scenarios."
-          },
-          {
-            title: "Engineering Context",
-            description: "Engineers apply this concept when designing systems that require precise calculations and measurements."
-          },
-          {
-            title: "Academic Example",
-            description: "Students often encounter this formula in calculus and advanced mathematics courses."
-          }
-        ],
-        problems: [
-          {
-            problem: "Calculate the result when x = 5 and y = 3",
-            solution: "Step 1: Substitute values\nStep 2: Apply the formula\nStep 3: Simplify the expression\nFinal answer: 42"
-          }
-        ],
-        timestamp: new Date()
-      }
-      
-      setQueryResult(mockResult)
-      setCurrentView('results')
-    } catch (error) {
-      console.error('Query failed:', error)
-    } finally {
-      setLoading(false)
+  const handleQuery = async (input, type) => {
+    const canProceed = checkLimit()
+    if (!canProceed) {
+      setShowSubscription(true)
+      return
     }
+
+    await explainFormula(input, type)
   }
 
-  const renderCurrentView = () => {
-    switch (currentView) {
-      case 'results':
-        return (
-          <div className="max-w-4xl mx-auto space-y-6">
-            {queryResult && (
-              <>
-                <ExplanationCard 
-                  explanation={queryResult.explanation}
-                  examples={queryResult.examples}
-                  query={queryResult.query}
-                />
-                <ProblemSolver problems={queryResult.problems} />
-              </>
-            )}
-            <button 
-              onClick={() => setCurrentView('home')}
-              className="btn-secondary"
-            >
-              ← New Query
-            </button>
-          </div>
-        )
-      case 'pricing':
-        return <SubscriptionTiers onBack={() => setCurrentView('home')} />
-      default:
-        return (
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-12">
-              <h1 className="text-display text-text-primary mb-4">
-                FormulaSolver
-              </h1>
-              <p className="text-subheadline text-text-secondary mb-8">
-                Instantly demystify complex formulas with AI-powered explanations
-              </p>
-            </div>
-            
-            <QueryInput 
-              onSubmit={handleQuerySubmit}
-              loading={loading}
-            />
-            
-            <div className="mt-16 text-center">
-              <button 
-                onClick={() => setCurrentView('pricing')}
-                className="btn-secondary"
-              >
-                View Pricing Plans
-              </button>
-            </div>
-          </div>
-        )
-    }
+  const handleUpgrade = (tier) => {
+    upgradeSubscription(tier)
+    setShowSubscription(false)
   }
 
   return (
-    <UserProvider>
-      <AppShell onNavigate={setCurrentView} currentView={currentView}>
-        <div className="min-h-screen bg-bg py-8 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            {renderCurrentView()}
+    <AppShell subscription={subscription}>
+      <div className="min-h-screen bg-bg">
+        <div className="max-w-6xl mx-auto px-5 py-8">
+          {/* Hero Section */}
+          <div className="text-center mb-12">
+            <h1 className="text-5xl font-extrabold text-text-primary mb-4">
+              FormulaSolver
+            </h1>
+            <p className="text-xl font-semibold text-text-secondary max-w-2xl mx-auto">
+              Instantly demystify complex formulas with AI-powered, simple explanations and real-world examples.
+            </p>
+          </div>
+
+          {/* Main Input */}
+          <div className="mb-8">
+            <QueryInput 
+              onSubmit={handleQuery}
+              disabled={loading}
+              subscription={subscription}
+            />
+          </div>
+
+          {/* Loading State */}
+          {loading && (
+            <div className="text-center py-8">
+              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+              <p className="mt-4 text-text-secondary">Analyzing your formula...</p>
+            </div>
+          )}
+
+          {/* Error State */}
+          {error && (
+            <div className="card bg-red-50 border border-red-200 text-red-700 mb-8">
+              <p className="font-medium">Error:</p>
+              <p>{error}</p>
+            </div>
+          )}
+
+          {/* Explanation Results */}
+          {explanation && (
+            <div className="animate-slide-up">
+              <ExplanationCard explanation={explanation} />
+            </div>
+          )}
+
+          {/* Subscription Modal */}
+          {showSubscription && (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+              <div className="bg-surface rounded-xl shadow-modal max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div className="p-6 border-b border-gray-200">
+                  <h2 className="text-3xl font-bold text-text-primary">
+                    Upgrade to Continue
+                  </h2>
+                  <p className="text-text-secondary mt-2">
+                    You've reached your query limit. Upgrade to unlock unlimited access.
+                  </p>
+                </div>
+                <div className="p-6">
+                  <SubscriptionTiers 
+                    currentTier={subscription.tier}
+                    onUpgrade={handleUpgrade}
+                    onClose={() => setShowSubscription(false)}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Features Section */}
+          <div className="mt-16 grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="card text-center">
+              <div className="w-12 h-12 bg-primary bg-opacity-10 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <span className="text-primary text-xl">⚡</span>
+              </div>
+              <h3 className="font-semibold text-text-primary mb-2">Instant Breakdown</h3>
+              <p className="text-sm text-text-secondary">Complex formulas explained in simple language</p>
+            </div>
+            
+            <div className="card text-center">
+              <div className="w-12 h-12 bg-accent bg-opacity-10 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <span className="text-accent text-xl">🌍</span>
+              </div>
+              <h3 className="font-semibold text-text-primary mb-2">Real Examples</h3>
+              <p className="text-sm text-text-secondary">Contextual examples for practical understanding</p>
+            </div>
+            
+            <div className="card text-center">
+              <div className="w-12 h-12 bg-primary bg-opacity-10 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <span className="text-primary text-xl">🎯</span>
+              </div>
+              <h3 className="font-semibold text-text-primary mb-2">Targeted Answers</h3>
+              <p className="text-sm text-text-secondary">Focused explanations for specific questions</p>
+            </div>
+            
+            <div className="card text-center">
+              <div className="w-12 h-12 bg-accent bg-opacity-10 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <span className="text-accent text-xl">🔗</span>
+              </div>
+              <h3 className="font-semibold text-text-primary mb-2">Problem Solving</h3>
+              <p className="text-sm text-text-secondary">Connect concepts to real problem solutions</p>
+            </div>
           </div>
         </div>
-      </AppShell>
-    </UserProvider>
+      </div>
+    </AppShell>
   )
 }
 

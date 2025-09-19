@@ -15,7 +15,6 @@ export default {
         'text-secondary': 'hsl(220, 10%, 40%)',
       },
       borderRadius: {
-        'xs': '4px',
         'sm': '6px',
         'md': '10px',
         'lg': '16px',
@@ -42,10 +41,10 @@ export default {
           '100%': { opacity: '1' },
         },
         slideUp: {
-          '0%': { transform: 'translateY(20px)', opacity: '0' },
-          '100%': { transform: 'translateY(0)', opacity: '1' },
+          '0%': { opacity: '0', transform: 'translateY(20px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-      },
+      }
     },
   },
   plugins: [],
